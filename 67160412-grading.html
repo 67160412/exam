@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grading</title>
+    <style>
+        body{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f9f9f9;
+            font-family: sans-serif;
+        }
+        .container{
+            display: flex;
+            flex-direction: column;
+            
+        }
+        .input-row{
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 300px;
+        }
+        .button-group {
+            display: flex ;
+            justify-content : space-between ;
+        }
+
+        input{
+            border: 2px solid #ccc;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        input:focus{
+            background-color: #e0f7fa;
+            border-color: #00bcd4;
+            outline: none;
+        }
+
+        #btn-calculate {
+            background-color: blue;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        #btn-clear {
+            background-color: gray;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        #result-container {
+            display: none;
+            background: #dcedc8;
+            border-left: 4px solid #33691e;
+            padding: 15px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+    <!--- Input Fields---->
+    <div class="input-row">
+    <label for="student-name">Student Name:</label>
+    <input type="text" id="student-name" />
+    </div>
+
+    <div class="input-row">
+    <label for="subject-name">Subject Name:</label>
+    <input type="text" id="subject-name" />
+</div>
+
+    <div class="input-row">
+    <label for="midterm-score">Midterm Score:</label>
+    <input type="text" id="midterm-score" />
+    </div>
+
+    <div class="input-row">
+    <label for="final-score">Final Score:</label>
+    <input id="final-score" type="text" />
+</div>
+
+    <div class="input-row">
+    <label for="assignment-score">Assignment Score:</label>
+    <input id="assignment-score" type="text" />
+</div>
+    
+    <!-- Buttons -->
+     <div class="button-group">
+    <button id="btn-calculate">Calculate Grade</button>
+    <button id="btn-clear">Clear</button>
+</div>
+
+    <!-- Result Section (hidden by default) -->
+    <div id="result-container" style="display: none;">
+        <p>Total Score: <span id="total-score">0</span></p>
+        <p>Final Grade: <span id="final-grade">-</span></p>
+        <p>Status: <span id="pass-status">-</span></p>
+    </div>
+
+    </div>
+</body>
+</html>
