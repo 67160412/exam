@@ -287,6 +287,11 @@
                 historyList.innerHTML = "<p style='color: gray; text-align: center;'>No data.</p>";
             }
         });
+            // ผูกปุ่ม Calculate กับฟังก์ชัน handleCalculate
+            document.getElementById('btn-calculate').addEventListener('click', handleCalculate);
+
+            // ผูกปุ่ม Clear กับฟังก์ชัน handleClear
+            document.getElementById('btn-clear').addEventListener('click', handleClear);
     </script>
 </body>
 </html>
