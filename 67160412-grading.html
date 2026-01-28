@@ -17,13 +17,14 @@
         .container{
             display: flex;
             flex-direction: column;
+            width: 300px;
+            gap: 15px;
             
         }
         .input-row{
             display: flex;
             flex-direction: column;
-            gap: 10px;
-            width: 300px;
+            gap: 5px;
         }
         .button-group {
             display: flex ;
@@ -34,6 +35,8 @@
             border: 2px solid #ccc;
             padding: 10px;
             border-radius: 5px;
+            box-sizing: border-box;
+            width: 100%;
         }
 
         input:focus{
@@ -48,6 +51,7 @@
             border: none;
             padding: 10px;
             border-radius: 5px;
+            cursor: pointer;
         }
 
         #btn-clear {
@@ -56,6 +60,7 @@
             border: none;
             padding: 10px;
             border-radius: 5px;
+            cursor: pointer;
         }
 
         #result-container {
@@ -64,6 +69,7 @@
             border-left: 4px solid #33691e;
             padding: 15px;
             border-radius: 8px;
+            box-sizing: border-box;
         }
     </style>
 </head>
@@ -109,7 +115,178 @@
         <p>Final Grade: <span id="final-grade">-</span></p>
         <p>Status: <span id="pass-status">-</span></p>
     </div>
-
+    <div style="margin-top: 20px; border-top: 2px solid #eee; padding-top: 10px;">
+        <h3>Previous Data</h3>
+        <div id="history-list">
+        </div>
     </div>
+
+    <script>
+        function validateScore(score) {
+            if (score === "" || (typeof score === 'string' && score.trim() === "")){
+                return false;
+            }
+            let num = Number(score)
+
+           if (isNaN(num)) {
+                return false;
+            }
+
+            if (num < 0 || num > 100) {
+                return false;
+        }
+        return true
+    }
+
+    function calculateScore (midterm, final, assignment){
+        let m = Number(midterm);
+        let f = Number(final);
+        let a = Number(assignment);
+        return (m*0.2)+(f*0.5)+(a*0.3);
+    }
+
+    function getGrade(score) {
+        if (score >= 80) {
+            return 'A';
+        } else if (score >= 70) {
+            return 'B';
+        } else if (score >= 60) {
+            return 'C';
+        } else if (score >= 50) {
+            return 'D';
+        } else {
+            return 'F';
+        }
+    }
+
+    function getStatus(grade){
+        if (grade === 'F'){
+        return "FAIL";
+        }else {
+            return "PASS";
+        }
+    }
+
+    function saveToStorage(newStudentData) {
+        let existingData = localStorage.getItem('studentData');
+        let studentArray = [];
+
+       if (existingData) {
+            studentArray = JSON.parse(existingData);
+        } else {
+            studentArray = [];
+        }
+        studentArray.push(newStudentData);
+
+        localStorage.setItem('studentData', JSON.stringify(studentArray));
+    }
+
+    function loadFromStorage() {
+           
+            let data = localStorage.getItem('studentData');
+
+            if (data) {
+                return JSON.parse(data);
+            } else {
+                return null;
+            }
+        }
+
+    function handleCalculate() {
+       let name = document.getElementById('student-name').value.trim();
+        let subject = document.getElementById('subject-name').value.trim();
+
+        let midtermStr = document.getElementById('midterm-score').value.trim();
+        let finalStr = document.getElementById('final-score').value.trim();
+        let assignmentStr = document.getElementById('assignment-score').value.trim();
+
+       if (name === "" || subject === "") {
+            alert("Please enter student name and subject");
+            return; // return early (หยุดทำงานทันที)
+        }
+
+        // เงื่อนไข B: คะแนนต้องเป็นตัวเลข (เช็ค NaN ก่อน)
+        // หมายเหตุ: ต้องเช็คก่อน validateScore เพราะ validateScore จะคืน false เหมือนกัน
+        if (isNaN(Number(midtermStr)) || isNaN(Number(finalStr)) || isNaN(Number(assignmentStr))) {
+            alert("Please enter valid numbers only");
+            return;
+        }
+
+        // เงื่อนไข C: คะแนนต้องผ่าน validateScore (เช็คช่วง 0-100 และค่าว่าง)
+        if (!validateScore(midtermStr) || !validateScore(finalStr) || !validateScore(assignmentStr)) {
+            alert("All scores must be between 0-100");
+            return;
+        }
+
+        // 3. Calculate score
+        let totalScore = calculateScore(midtermStr, finalStr, assignmentStr);
+
+        // 4. Convert score to Letter Grade & Status
+        let grade = getGrade(totalScore);
+        let status = getStatus(grade);
+
+        // 5. Display results ในส่วน Result Section
+        // แสดงผลทศนิยม 2 ตำแหน่งด้วย .toFixed(2) เพื่อความสวยงาม (Optional)
+        document.getElementById('total-score').innerText = totalScore.toFixed(2);
+        document.getElementById('final-grade').innerText = grade;
+        document.getElementById('pass-status').innerText = status;
+
+        // เปิดกล่องผลลัพธ์ให้แสดงขึ้นมา
+        document.getElementById('result-container').style.display = 'block';
+
+        // 6. เตรียมข้อมูลการคํานวนเกรดครั้งนี้ในรูปแบบ object
+        let studentObj = {
+            name: name,
+            subject: subject,
+            midterm: Number(midtermStr),
+            final: Number(finalStr),
+            assignment: Number(assignmentStr),
+            score: totalScore,
+            grade: grade,
+            status: status
+        };
+
+        // 7. Save data to localStorage
+        saveToStorage(studentObj);
+    }
+    document.getElementById('btn-calculate').addEventListener('click', handleCalculate);
+    
+    function handleClear() {
+        document.getElementById("student-name").value = "";
+        document.getElementById("subject-name").value = "";
+        document.getElementById("midterm-score").value = "";
+        document.getElementById("final-score").value = "";
+        document.getElementById("assignment-score").value = "";
+
+        document.getElementById("result-container").style.display = "none";
+    }
+    document.getElementById('btn-clear').addEventListener('click', handleClear);
+
+    window.addEventListener("DOMContentLoaded", () => {
+            // 1. Load data จาก localStorage
+            const students = loadFromStorage();
+            const historyList = document.getElementById('history-list');
+
+            // 2. ตรวจสอบว่ามีข้อมูลหรือไม่
+            if (students && students.length > 0) {
+                // ใช้ .map() เพื่อแปลง array ของ object ให้เป็น array ของ HTML string
+                const htmlItems = students.map(student => {
+                    return `
+                <div style="background: #f1f1f1; padding: 10px; margin-bottom: 5px; border-radius: 4px; font-size: 0.9em;">
+                    <strong>${student.name}</strong> (${student.subject})<br>
+                    Score: ${student.score.toFixed(2)} | Grade: <strong>${student.grade}</strong> | Status: ${student.status}
+                </div>
+            `;
+                });
+
+                // นำ HTML string มาต่อกันด้วย .join("") แล้วยัดใส่ div
+                historyList.innerHTML = htmlItems.join("");
+
+            } else {
+                // 3. ถ้าไม่มีข้อมูล → แสดงข้อความ No data.
+                historyList.innerHTML = "<p style='color: gray; text-align: center;'>No data.</p>";
+            }
+        });
+    </script>
 </body>
 </html>
